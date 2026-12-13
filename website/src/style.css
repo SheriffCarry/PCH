@@ -210,11 +210,93 @@ dialog .owner { font-size: 16px; margin: 0; }
 #modelName:focus { outline: none; }
 dialog .tags { margin: 16px 0 26px; }
 .dialogActions { flex-wrap: wrap; }
-.dialogActions button {
+#copyLink {
   border: 1px solid #dce8f629;
   color: var(--muted);
 }
-.dialogActions button:hover { background: var(--control); color: white; }
+#copyLink:hover { background: var(--control); color: white; }
+#slotDialog { width: min(394px, 94vw); border-radius: 18px; }
+#slotDialog .dialogDetails { display: grid; gap: 14px; padding: 22px; }
+#slotTitle { font-size: 20px; overflow-wrap: anywhere; }
+#slotSelect, #slotOptions {
+  background: var(--control);
+  border: var(--edge);
+  border-radius: 14px;
+  font: inherit;
+  font-size: 16px;
+}
+#slotSelect {
+  justify-content: space-between;
+  height: 45px;
+  padding: 0 15px;
+  color: white;
+  font-weight: 700;
+}
+#slotSelect:focus-visible { outline-color: var(--active); }
+#slotSelect:has(+ :popover-open) svg { transform: rotate(180deg); }
+#slotOptions {
+  --slot-row-height: 54px;
+  --slot-row-gap: 5px;
+  --slot-list-padding: 6px;
+  inset: auto;
+  margin: 0;
+  padding: var(--slot-list-padding);
+  background: var(--panel);
+  box-shadow: 0 10px 30px #0006;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff38 transparent;
+  overscroll-behavior: contain;
+}
+#slotOptions button {
+  width: 100%;
+  min-height: var(--slot-row-height);
+  padding: 12px 14px;
+  border-radius: 13px;
+  justify-content: flex-start;
+  font-weight: 650;
+  color: var(--text);
+}
+#slotOptions button + button { margin-top: var(--slot-row-gap); }
+#slotOptions button:is(:hover, :focus-visible) { background: #ffffff0d; }
+#slotOptions button:focus-visible { outline-offset: -3px; }
+#slotOptions button[aria-pressed=true] {
+  color: var(--green);
+  background: var(--active);
+  outline-color: var(--green);
+}
+#slotDialog .download, #slotDialog .install { height: 41px; font-size: 15px; }
+#downloadStatus { font-size: 14px; color: var(--muted); }
+#downloadStatus.error {
+  padding: 11px 14px;
+  border: 1px solid #ff65654d;
+  border-radius: 11px;
+  background: #ff45451a;
+  color: #ff8888;
+  line-height: 1.5;
+}
+#installToast {
+  position: fixed;
+  z-index: 1;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 12px 20px;
+  border: 1px solid var(--active);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--green);
+  box-shadow: 0 6px 24px #0008, 0 2px 5px #0004;
+  font-size: 15px;
+  font-weight: 700;
+  pointer-events: none;
+}
+#installToast svg { stroke-width: 3; }
+#downloadStatus:empty { display: none; }
 @media (max-width: 690px) {
   .stage { height: min(48dvh, 80vw); }
   .dialogDetails { padding: 18px; }
@@ -222,6 +304,7 @@ dialog .tags { margin: 16px 0 26px; }
   dialog .owner { font-size: 14px; }
   dialog .tags { margin: 14px 0 18px; }
   .dialogActions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dialogActions #copyLink { grid-column: 1 / -1; }
 }
 .preview img {
   width: 93%;
@@ -239,19 +322,19 @@ article:hover img { transform: scale(1.045); }
 .owner { color: var(--muted); font-size: 13px; margin-top: 3px; overflow-wrap: anywhere; }
 .owner a { display: inline; font-weight: 600; color: #449cff; }
 .owner a:hover { text-decoration: underline; }
-.download {
+.download, .install {
   background: var(--active);
   color: var(--green);
 }
-.download, .dialogActions button {
+.download, .install, #copyLink {
   height: 36px;
   padding-inline: 12px;
   font-size: 14px;
   gap: 6px;
   border-radius: 11px;
 }
-.download svg { width: 16px; height: 16px; stroke-width: 2.3; }
-.download:hover { background: var(--green); color: black; }
+.download svg, .install svg { width: 16px; height: 16px; stroke-width: 2.3; }
+.download:enabled:hover, .install:enabled:hover { background: var(--green); color: black; }
 .tags { grid-column: 1 / -1; gap: 6px; flex-wrap: wrap; }
 .tags span { background: var(--control); font-size: 12px; border-radius: 8px; padding: 4px 9px; font-weight: 600; }
 @media (min-width: 571px) {

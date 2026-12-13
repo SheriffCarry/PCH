@@ -1,13 +1,10 @@
 import { metadata, modelPath } from "./metadata.mjs";
+import { forSlot, slots } from "./glb.mjs";
 
 const base = document.querySelector("base");
 base.href = document.baseURI;
 const siteRoot = new URL(base.href);
-const localCheckout = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
-  && siteRoot.pathname.endsWith("/website/");
-const contentRoot = localCheckout
-  ? new URL("../", siteRoot)
-  : new URL("https://raw.githubusercontent.com/imnotkoolkid/PCH/refs/heads/main/");
+const contentRoot = new URL("https://raw.githubusercontent.com/imnotkoolkid/PCH/refs/heads/main/");
 const catalogPath = location.pathname.includes("/glb/") ? siteRoot.pathname : location.pathname;
 const byId = id => document.getElementById(id);
 const search = byId("search");
@@ -52,21 +49,151 @@ function makeFilters(group, values, selection, icon) {
   };
 }
 
-// Browsers ignore the download attribute on cross-origin links.
-async function downloadModel(event) {
-  const url = new URL(event.currentTarget.href);
-  if (url.origin === location.origin || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  event.preventDefault();
+const picker = byId("slotDialog");
+const slotSelect = byId("slotSelect");
+const slotOptions = byId("slotOptions");
+const downloadStatus = byId("downloadStatus");
+const confirmDownload = byId("confirmDownload");
+const confirmInstall = byId("confirmInstall");
+byId("installModel").hidden = location.origin !== new URL(metadata().url).origin;
+const installToast = byId("installToast");
+let installToastTimer;
+function selectSlot(slot) {
+  slotSelect.value = slot;
+  slotSelect.querySelector("span").textContent = slots[slot];
+  for (const option of slotOptions.children) {
+    option.setAttribute("aria-pressed", option.value === slot);
+  }
+}
+for (const [slot, label] of Object.entries(slots)) {
+  const option = document.createElement("button");
+  option.value = slot;
+  option.textContent = label;
+  option.onclick = () => {
+    selectSlot(slot);
+    slotOptions.hidePopover();
+    slotSelect.focus();
+  };
+  slotOptions.append(option);
+}
+selectSlot(slotOptions.firstElementChild.value);
+
+function positionSlots() {
+  const { left, bottom, width } = slotSelect.getBoundingClientRect();
+  slotOptions.style.left = left + "px";
+  slotOptions.style.top = bottom + 9 + "px";
+  slotOptions.style.width = width + "px";
+  const style = getComputedStyle(slotOptions);
+  const rowHeight = parseFloat(style.getPropertyValue("--slot-row-height"));
+  const gap = parseFloat(style.getPropertyValue("--slot-row-gap"));
+  const padding = parseFloat(style.getPropertyValue("--slot-list-padding")) * 2
+    + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+  const availableHeight = window.innerHeight - bottom - 21;
+  const rows = Math.max(1, Math.min(6, Math.floor((availableHeight - padding + gap) / (rowHeight + gap))));
+  slotOptions.style.maxHeight = rows * rowHeight + (rows - 1) * gap + padding + "px";
+}
+slotOptions.onbeforetoggle = event => {
+  if (event.newState === "open") positionSlots();
+};
+slotOptions.ontoggle = () => {
+  if (!slotOptions.matches(":popover-open")) return;
+  const selected = slotOptions.querySelector('[aria-pressed="true"]');
+  selected.focus({ preventScroll: true });
+  selected.scrollIntoView({ block: "nearest" });
+};
+window.addEventListener("resize", () => {
+  if (slotOptions.matches(":popover-open")) positionSlots();
+});
+slotOptions.onkeydown = event => {
+  const next = {
+    ArrowDown: event.target.nextElementSibling || slotOptions.firstElementChild,
+    ArrowUp: event.target.previousElementSibling || slotOptions.lastElementChild,
+    Home: slotOptions.firstElementChild,
+    End: slotOptions.lastElementChild
+  }[event.key];
+  if (next) {
+    event.preventDefault();
+    next.focus();
+  }
+};
+
+function chooseSlot(model, install = false) {
+  const controller = new AbortController();
+  byId("slotTitle").textContent = (install ? "Install " : "Download ") + model.name + " for";
+  confirmInstall.hidden = !install;
+  confirmDownload.hidden = install;
+  downloadStatus.classList.remove("error");
+  downloadStatus.textContent = "";
+  slotSelect.disabled = confirmDownload.disabled = confirmInstall.disabled = false;
+  confirmInstall.onclick = () => installModel(model, slotSelect.value, controller.signal);
+  confirmDownload.onclick = () => downloadModel(model, slotSelect.value, controller.signal);
+  picker.addEventListener("close", () => controller.abort(), { once: true });
+  picker.showModal();
+}
+
+async function installModel(model, slot, signal) {
+  slotSelect.disabled = confirmInstall.disabled = true;
+  downloadStatus.classList.remove("error");
+  downloadStatus.textContent = "Installing in NERV Client...";
+  const slug = modelPath(model).slice("glb/".length);
   try {
-    const response = await fetch(url);
+    const response = await fetch("http://127.0.0.1:49371/pch/v1/install/" + slot + "/" + slug, {
+      method: "POST",
+      headers: { "X-PCH-Install": "1" },
+      credentials: "omit",
+      redirect: "error",
+      signal: AbortSignal.any([signal, AbortSignal.timeout(75000)])
+    });
+    if (signal.aborted || !picker.open) return;
+    if (response.status === 204) {
+      picker.close();
+      clearTimeout(installToastTimer);
+      installToast.hidden = false;
+      installToastTimer = setTimeout(() => {
+        installToast.hidden = true;
+      }, 2000);
+      return;
+    }
+    const errors = {
+      409: "Another swap is in progress or the slot changed. Try again.",
+      422: "NERV could not validate this model for the selected slot.",
+      502: "NERV could not load this model from PCH. Try again.",
+      503: "Open a regular NERV Client window and try again."
+    };
+    downloadStatus.textContent = errors[response.status] || "NERV could not save the swap. Try again.";
+  } catch {
+    if (signal.aborted || !picker.open) return;
+    downloadStatus.textContent = "Can't reach NERV. Open the updated client and allow local network access for PCH.";
+  }
+  downloadStatus.classList.add("error");
+  slotSelect.disabled = confirmInstall.disabled = false;
+}
+
+picker.onclick = event => {
+  if (event.target === picker) picker.close();
+};
+
+async function downloadModel(model, slot, signal) {
+  slotSelect.disabled = confirmDownload.disabled = true;
+  downloadStatus.classList.remove("error");
+  downloadStatus.textContent = "Preparing download for " + slots[slot] + "...";
+  try {
+    const response = await fetch(model.downloadUrl, { signal });
     if (!response.ok) throw new Error("Download unavailable");
+    const file = await forSlot(await response.blob(), slot);
+    if (signal.aborted || !picker.open) return;
     const link = document.createElement("a");
-    link.download = decodeURIComponent(url.pathname.split("/").pop());
-    link.href = URL.createObjectURL(await response.blob());
+    link.download = model.name + " - " + slots[slot] + ".glb";
+    link.href = URL.createObjectURL(file);
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-  } catch {
-    location.assign(url);
+    picker.close();
+  } catch (error) {
+    if (signal.aborted || !picker.open) return;
+    console.error(error);
+    downloadStatus.classList.add("error");
+    downloadStatus.textContent = "Download failed. Please try again.";
+    slotSelect.disabled = confirmDownload.disabled = false;
   }
 }
 
@@ -84,8 +211,7 @@ function setDetails(container, model) {
     owner.textContent = model.owner ? "by " + model.owner : "Unknown creator";
   }
   const download = container.querySelector(".download");
-  download.href = model.downloadUrl;
-  download.onclick = downloadModel;
+  download.onclick = () => chooseSlot(model);
   download.title = "Download " + model.name + " (.glb)";
   download.setAttribute("aria-label", download.title);
   const tags = container.querySelector(".tags");
@@ -99,6 +225,7 @@ function setDetails(container, model) {
 
 async function openPreview(model) {
   byId("modelName").textContent = model.name;
+  byId("installModel").onclick = () => chooseSlot(model, true);
   setDetails(dialog, model);
   const linkLabel = byId("copyLink").querySelector("span");
   linkLabel.textContent = "Copy link";
@@ -154,6 +281,7 @@ function updateMetadata(model) {
 }
 
 function syncPreview() {
+  picker.close();
   const requested = new URLSearchParams(location.search).get("model");
   const path = location.pathname.replace(/\/(index\.html)?$/, "");
   const model = models.find(item => path === siteRoot.pathname + modelPath(item))
@@ -173,6 +301,8 @@ dialog.onclick = event => {
 };
 dialog.onclose = () => {
   if (dialog.open) return;
+  clearTimeout(installToastTimer);
+  installToast.hidden = true;
   viewer.replaceChildren();
   if (location.pathname.startsWith(siteRoot.pathname + "glb/")) {
     if (history.state?.fromCatalog) history.back();
@@ -192,7 +322,7 @@ function makeCard(model) {
   image.loading = "lazy";
   function showPlaceholder() {
     image.onerror = null;
-    image.src = "assets/icon.png";
+    image.src = new URL("./assets/icon.png", import.meta.url);
     image.style.width = "20%";
   }
   if (preview) {
@@ -276,7 +406,7 @@ async function load() {
     };
   }
   document.addEventListener("keydown", event => {
-    if (event.key === "/" && !byId("glbPanel").hidden && !dialog.open && !event.target.matches("input")) {
+    if (event.key === "/" && !byId("glbPanel").hidden && !dialog.open && !picker.open && !event.target.matches("input")) {
       event.preventDefault();
       search.focus();
     }

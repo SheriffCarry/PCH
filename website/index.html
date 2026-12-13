@@ -19,19 +19,19 @@
   <meta property="og:title" content="Protox Community Hub">
   <meta property="og:description" content="Discover and Download community mods for Protox.io. Such as 3D models, CSS themes, crosshairs, scopes, sounds and more">
   <meta property="og:url" content="https://protoxcommunityhub.pages.dev/">
-  <meta property="og:image" content="https://protoxcommunityhub.pages.dev/assets/icon.png">
+  <meta property="og:image" content="https://protoxcommunityhub.pages.dev/src/assets/icon.png">
   <meta property="og:image:alt" content="Protox Community Hub">
   <meta name="twitter:card" content="summary">
-  <link rel="icon" href="assets/icon.png">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="assets/lucide.min.js"></script>
-  <script type="module" src="app.js"></script>
+  <link rel="icon" href="src/assets/icon.png">
+  <link rel="stylesheet" href="src/style.css?v=3">
+  <script defer src="src/assets/lucide.min.js"></script>
+  <script type="module" src="src/app.js?v=3"></script>
 </head>
 <body>
   <header>
     <div class="wrap bar">
       <a class="brand" href="./" aria-label="Protox Community Hub" title="Protox Community Hub">
-        <img src="assets/icon.png" alt="">PCH
+        <img src="src/assets/icon.png" alt="">PCH
       </a>
       <nav aria-label="Resources" role="tablist">
         <span class="tabIndicator" aria-hidden="true"></span>
@@ -117,9 +117,27 @@
       </div>
       <div class="tags"></div>
       <div class="dialogActions">
-        <a class="download" download><i data-lucide="download"></i>Download</a>
+        <button class="download" aria-haspopup="dialog"><i data-lucide="download"></i>Download</button>
+        <button id="installModel" class="install" aria-haspopup="dialog"><i data-lucide="app-window-plus"></i>Install</button>
         <button id="copyLink"><i data-lucide="link"></i><span aria-live="polite">Copy link</span></button>
       </div>
+    </div>
+    <div id="installToast" role="status" hidden>
+      <i data-lucide="check" aria-hidden="true"></i>
+      <span>Installed in NERV Client</span>
+    </div>
+  </dialog>
+  <dialog id="slotDialog" aria-labelledby="slotTitle">
+    <div class="dialogDetails">
+      <h2 id="slotTitle"></h2>
+      <button id="slotSelect" popovertarget="slotOptions" autofocus>
+        <span></span>
+        <i data-lucide="chevron-down"></i>
+      </button>
+      <div id="slotOptions" popover role="group" aria-label="Weapon slot"></div>
+      <button class="install" id="confirmInstall" hidden><i data-lucide="app-window-plus"></i>Install</button>
+      <button class="download" id="confirmDownload"><i data-lucide="download"></i>Download</button>
+      <p id="downloadStatus" role="status"></p>
     </div>
   </dialog>
   <template id="card">
@@ -133,7 +151,7 @@
           <p class="owner"></p>
         </div>
         <div class="tags"></div>
-        <a class="download" download><i data-lucide="download"></i>Download</a>
+        <button class="download" aria-haspopup="dialog"><i data-lucide="download"></i>Download</button>
       </div>
     </article>
   </template>

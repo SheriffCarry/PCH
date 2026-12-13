@@ -11,7 +11,7 @@ export function metadata(model) {
   const description = model
     ? "Preview " + model.name + credit + " in 3D and download the GLB for Protox.io."
     : "Discover community creations for Protox.io. Explore 3D models, CSS themes, crosshairs, scopes, and sounds from fellow players.";
-  const image = model ? model.downloadUrl.replace(/\.glb$/i, ".webp") : "assets/icon.png";
+  const image = model ? model.downloadUrl.replace(/\.glb$/i, ".webp") : "src/assets/icon.png";
   const url = origin + "/" + (model ? modelPath(model) : "");
   return {
     title, description, url,

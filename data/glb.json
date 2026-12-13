@@ -208,5 +208,27 @@
       "Knife",
       "Tactical"
     ]
+  },
+  {
+    "name": "C10",
+    "owner": "TORI106",
+    "ownerlink": "https://sketchfab.com/TORI106",
+    "downloadUrl": "resources/glb/c10.glb",
+    "tags": [
+      "Pistol",
+      "Modern",
+      "Realistic"
+    ]
+  },
+  {
+    "name": "Engraved Pistol",
+    "owner": "Mateusz Wolinski",
+    "ownerlink": "https://sketchfab.com/jeandiz",
+    "downloadUrl": "resources/glb/engraved pistol.glb",
+    "tags": [
+      "Pistol",
+      "Engraved",
+      "Realistic"
+    ]
   }
 ]
