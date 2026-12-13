@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="./">
+  <script>
+    const previewStart = location.pathname.indexOf("/glb/");
+    if (previewStart >= 0) {
+      document.querySelector("base").href = location.pathname.slice(0, previewStart + 1);
+    }
+  </script>
+  <title>Protox Community Hub</title>
+  <meta name="description" content="Discover and Download community mods for Protox.io. Such as 3D models, CSS themes, crosshairs, scopes, sounds and more">
+  <meta name="theme-color" content="#1bd96a">
+  <link rel="canonical" href="https://protoxcommunityhub.pages.dev/">
+  <meta property="og:site_name" content="Protox Community Hub">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Protox Community Hub">
+  <meta property="og:description" content="Discover and Download community mods for Protox.io. Such as 3D models, CSS themes, crosshairs, scopes, sounds and more">
+  <meta property="og:url" content="https://protoxcommunityhub.pages.dev/">
+  <meta property="og:image" content="https://protoxcommunityhub.pages.dev/assets/icon.png">
+  <meta property="og:image:alt" content="Protox Community Hub">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="assets/lucide.min.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="./" aria-label="Protox Community Hub" title="Protox Community Hub">
+        <img src="assets/icon.png" alt="">PCH
+      </a>
+      <nav aria-label="Resources" role="tablist">
+        <span class="tabIndicator" aria-hidden="true"></span>
+        <button id="glbs" role="tab" aria-selected="true" aria-controls="glbPanel">GLBs</button>
+        <button id="css" role="tab" aria-selected="false" aria-controls="cssPanel" tabindex="-1">CSS</button>
+        <button id="crosshairs" role="tab" aria-selected="false" aria-controls="crosshairsPanel" tabindex="-1">Crosshairs &amp; Scopes</button>
+        <button id="sounds" role="tab" aria-selected="false" aria-controls="soundsPanel" tabindex="-1">Sounds</button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="glbPanel" role="tabpanel" aria-labelledby="glbs">
+      <h1>GLB Models <span id="count" aria-live="polite"></span></h1>
+      <div class="toolbar">
+        <label class="search">
+          <i data-lucide="search"></i>
+          <input type="search" id="search" placeholder="Search GLBs..." aria-label="Search GLBs">
+        </label>
+        <button id="mobileFilters" aria-controls="filters" aria-expanded="false"><i data-lucide="sliders-horizontal"></i>Filters</button>
+        <label class="sort">
+          <i data-lucide="arrow-down-wide-narrow"></i>
+          <select id="sort" aria-label="Sort models">
+            <option value="featured">Featured</option>
+            <option value="alpha">Name A-Z</option>
+            <option value="reverse">Name Z-A</option>
+          </select>
+          <i data-lucide="chevron-down"></i>
+        </label>
+        <div class="views">
+          <button aria-label="Grid view" aria-pressed="true"><i data-lucide="layout-grid"></i></button>
+          <button aria-label="List view" aria-pressed="false"><i data-lucide="list"></i></button>
+        </div>
+      </div>
+      <div class="catalog">
+        <aside id="filters">
+          <button id="reset" hidden><i data-lucide="x"></i>Clear filters</button>
+          <details open>
+            <summary>Tags<i data-lucide="chevron-down"></i></summary>
+            <label class="search">
+              <i data-lucide="search"></i>
+              <input type="search" placeholder="Search..." aria-label="Search tags">
+            </label>
+            <div class="options" id="tags"></div>
+          </details>
+          <details open>
+            <summary>Creators<i data-lucide="chevron-down"></i></summary>
+            <label class="search">
+              <i data-lucide="search"></i>
+              <input type="search" placeholder="Search..." aria-label="Search creators">
+            </label>
+            <div class="options" id="creators"></div>
+          </details>
+        </aside>
+        <section aria-label="Models">
+          <div id="results"></div>
+          <div id="message" role="status">Loading models...</div>
+        </section>
+      </div>
+    </div>
+    <section id="cssPanel" role="tabpanel" aria-labelledby="css" hidden>
+      <h1>CSS</h1>
+      <p class="comingSoon">Coming soon</p>
+    </section>
+    <section id="crosshairsPanel" role="tabpanel" aria-labelledby="crosshairs" hidden>
+      <h1>Crosshairs &amp; Scopes</h1>
+      <p class="comingSoon">Coming soon</p>
+    </section>
+    <section id="soundsPanel" role="tabpanel" aria-labelledby="sounds" hidden>
+      <h1>Sounds</h1>
+      <p class="comingSoon">Coming soon</p>
+    </section>
+  </main>
+  <footer class="wrap">Protox Community Hub</footer>
+  <dialog id="modelDialog" aria-labelledby="modelName">
+    <div class="stage">
+      <div id="viewer"></div>
+      <p id="viewerStatus" role="status"></p>
+    </div>
+    <div class="dialogDetails">
+      <div class="modelTitle">
+        <h2 id="modelName" tabindex="-1" autofocus></h2>
+        <p class="owner"></p>
+      </div>
+      <div class="tags"></div>
+      <div class="dialogActions">
+        <a class="download" download><i data-lucide="download"></i>Download</a>
+        <button id="copyLink"><i data-lucide="link"></i><span aria-live="polite">Copy link</span></button>
+      </div>
+    </div>
+  </dialog>
+  <template id="card">
+    <article>
+      <div class="preview">
+        <img alt="">
+      </div>
+      <div class="info">
+        <div>
+          <h2><a class="openPreview"></a></h2>
+          <p class="owner"></p>
+        </div>
+        <div class="tags"></div>
+        <a class="download" download><i data-lucide="download"></i>Download</a>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

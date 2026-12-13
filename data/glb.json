@@ -1,0 +1,212 @@
+[
+  {
+    "name": "Apec SMG",
+    "owner": "ROHIT3DMODELS",
+    "ownerlink": "https://sketchfab.com/Rohit3Dasset",
+    "downloadUrl": "resources/glb/apec smg.glb",
+    "tags": [
+      "SMG",
+      "Cyberpunk",
+      "Sci-fi"
+    ]
+  },
+  {
+    "name": "SCAR-H",
+    "owner": "TastyTony",
+    "ownerlink": "https://sketchfab.com/TastyTony",
+    "downloadUrl": "resources/glb/Scar H.glb",
+    "tags": [
+      "Rifle",
+      "Low poly"
+    ]
+  },
+  {
+    "name": "FPS Rifle",
+    "owner": "Heart State Games",
+    "ownerlink": "https://sketchfab.com/heartstategames",
+    "downloadUrl": "resources/glb/fps guns rifle.glb",
+    "tags": [
+      "Rifle",
+      "Realistic",
+      "Tactical"
+    ]
+  },
+  {
+    "name": "Kriss Vector",
+    "owner": "974390566xy",
+    "ownerlink": "https://sketchfab.com/974390566xy",
+    "downloadUrl": "resources/glb/kriss vector.glb",
+    "tags": [
+      "SMG",
+      "Tactical",
+      "Modern"
+    ]
+  },
+  {
+    "name": "HK416",
+    "owner": "Aminur Rahman",
+    "ownerlink": "https://sketchfab.com/Aminurrahman",
+    "downloadUrl": "resources/glb/HK416.glb",
+    "tags": [
+      "Rifle",
+      "Realistic"
+    ]
+  },
+  {
+    "name": "MP40",
+    "owner": "Giuliano.Sgroi",
+    "ownerlink": "https://sketchfab.com/Giuliano.Sgroi",
+    "downloadUrl": "resources/glb/MP40.glb",
+    "tags": [
+      "SMG",
+      "Vintage",
+      "Realistic"
+    ]
+  },
+  {
+    "name": "M4A1",
+    "owner": "Quantek Studio",
+    "ownerlink": "https://sketchfab.com/QuantekStudio",
+    "downloadUrl": "resources/glb/M4A1.glb",
+    "tags": [
+      "Rifle",
+      "Modern",
+      "Tactical"
+    ]
+  },
+  {
+    "name": "P90",
+    "owner": "puresaltt",
+    "ownerlink": "https://sketchfab.com/PureSaltt",
+    "downloadUrl": "resources/glb/P90.glb",
+    "tags": [
+      "SMG",
+      "Low poly",
+      "Modern"
+    ]
+  },
+  {
+    "name": "UMP",
+    "owner": "AgniStudios",
+    "ownerlink": "https://sketchfab.com/agnistudios",
+    "downloadUrl": "resources/glb/UMP.glb",
+    "tags": [
+      "SMG",
+      "Realistic",
+      "Modern"
+    ]
+  },
+  {
+    "name": "AWP",
+    "downloadUrl": "resources/glb/AWP.glb",
+    "tags": [
+      "Sniper",
+      "Tactical"
+    ]
+  },
+  {
+    "name": "Cyberpunk Rifle",
+    "owner": "DJMaesen",
+    "ownerlink": "https://sketchfab.com/bumstrum",
+    "downloadUrl": "resources/glb/cyberpunk rifle assault.glb",
+    "tags": [
+      "Rifle",
+      "Sci-fi"
+    ]
+  },
+  {
+    "name": "Butterfly Knife",
+    "owner": "Frobin_G",
+    "ownerlink": "https://sketchfab.com/frobin",
+    "downloadUrl": "resources/glb/butterfly knife.glb",
+    "tags": [
+      "Melee",
+      "Knife",
+      "Realistic"
+    ]
+  },
+  {
+    "name": "Cyberpunk Knife",
+    "owner": "MR.SEVEN",
+    "ownerlink": "https://sketchfab.com/Ta-Shuo-Zhi-Shi-Nan-Gui-Mi-777",
+    "downloadUrl": "resources/glb/cyberpunk_knife.glb",
+    "tags": [
+      "Melee",
+      "Knife",
+      "Cyberpunk"
+    ]
+  },
+  {
+    "name": "DB-2 Satara",
+    "owner": "Konstantin Chemelev",
+    "ownerlink": "https://sketchfab.com/burunduk",
+    "downloadUrl": "resources/glb/DB-2 Satara.glb",
+    "tags": [
+      "Shotgun",
+      "Sci-fi",
+      "Low poly"
+    ]
+  },
+  {
+    "name": "Guts",
+    "owner": "charlloyd",
+    "ownerlink": "https://sketchfab.com/charlloyd",
+    "downloadUrl": "resources/glb/guts.glb",
+    "tags": [
+      "Shotgun",
+      "Cyberpunk"
+    ]
+  },
+  {
+    "name": "Knife",
+    "owner": "chernyi.r",
+    "ownerlink": "https://sketchfab.com/chernyi.r",
+    "downloadUrl": "resources/glb/knife.glb",
+    "tags": [
+      "Melee",
+      "Knife"
+    ]
+  },
+  {
+    "name": "M1014",
+    "owner": "MKoegler3D",
+    "ownerlink": "https://sketchfab.com/MKoegler3D",
+    "downloadUrl": "resources/glb/m1014.glb",
+    "tags": [
+      "Shotgun",
+      "Tactical"
+    ]
+  },
+  {
+    "name": "SVD Dragunov",
+    "owner": "neyr",
+    "ownerlink": "https://sketchfab.com/neyr",
+    "downloadUrl": "resources/glb/svd_dragunov.glb",
+    "tags": [
+      "Sniper",
+      "Realistic"
+    ]
+  },
+  {
+    "name": "Tac Force Knife",
+    "owner": "Netraraj",
+    "ownerlink": "https://sketchfab.com/Netraraj",
+    "downloadUrl": "resources/glb/tac_force_knife.glb",
+    "tags": [
+      "Melee",
+      "Knife",
+      "Tactical"
+    ]
+  },
+  {
+    "name": "Xtreme Knife",
+    "owner": "lokeig",
+    "ownerlink": "https://sketchfab.com/lokeig",
+    "downloadUrl": "resources/glb/xtreme knife.glb",
+    "tags": [
+      "Melee",
+      "Knife",
+      "Tactical"
+    ]
+  }
+]
