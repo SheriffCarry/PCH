@@ -31,7 +31,7 @@ export async function forSlot(file, slot) {
   if (node.name === slot) return file;
   node.name = slot;
 
-  // Pad JSON to four bytes and reuse the entire binary payload unchanged.
+
   const json = new TextEncoder().encode(JSON.stringify(data));
   const padding = new Uint8Array((4 - json.length % 4) % 4).fill(0x20);
   const length = json.length + padding.length;
