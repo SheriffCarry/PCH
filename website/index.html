@@ -104,7 +104,18 @@
       <p class="comingSoon">Coming soon</p>
     </section>
   </main>
-  <footer class="wrap">Protox Community Hub</footer>
+  <footer>
+    <div class="wrap footerContent">
+      <div class="footerAbout">
+        <a href="./"><img src="src/assets/icon.png" alt="" width="34" height="34">Protox Community Hub</a>
+        <p>Built by the Protox.io community.<br>NOT affiliated with Protox.io</p>
+      </div>
+      <div class="footerLinks">
+        <h2>Resources</h2>
+        <a href="https://github.com/imnotkoolkid/PCH">GitHub</a>
+      </div>
+    </div>
+  </footer>
   <dialog id="modelDialog" aria-labelledby="modelName">
     <div class="stage">
       <div id="viewer"></div>
@@ -118,7 +129,7 @@
       <div class="tags"></div>
       <div class="dialogActions">
         <button class="download" aria-haspopup="dialog"><i data-lucide="download"></i>Download</button>
-        <button id="installModel" class="install" aria-haspopup="dialog"><i data-lucide="app-window-plus"></i>Install</button>
+        <button id="installModel" class="install" aria-haspopup="dialog"><i data-lucide="package-plus"></i>Install</button>
         <button id="copyLink"><i data-lucide="link"></i><span aria-live="polite">Copy link</span></button>
       </div>
     </div>
@@ -135,7 +146,7 @@
         <i data-lucide="chevron-down"></i>
       </button>
       <div id="slotOptions" popover role="group" aria-label="Weapon slot"></div>
-      <button class="install" id="confirmInstall" hidden><i data-lucide="app-window-plus"></i>Install</button>
+      <button class="install" id="confirmInstall" hidden><i data-lucide="package-plus"></i>Install</button>
       <button class="download" id="confirmDownload"><i data-lucide="download"></i>Download</button>
       <p id="downloadStatus" role="status"></p>
     </div>
@@ -143,11 +154,11 @@
   <template id="card">
     <article>
       <div class="preview">
-        <img alt="">
+        <img alt="" loading="lazy">
       </div>
       <div class="info">
         <div>
-          <h2><a class="openPreview"></a></h2>
+          <h2><a class="openPreview" aria-haspopup="dialog"></a></h2>
           <p class="owner"></p>
         </div>
         <div class="tags"></div>

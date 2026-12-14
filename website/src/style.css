@@ -25,7 +25,7 @@ body {
 }
 .wrap { width: min(1360px, 92%); margin-inline: auto; }
 button, input, select { color: inherit; font: inherit; border: 0; background: none; }
-button, a, select, summary, details button { cursor: pointer; }
+button, a, select, summary { cursor: pointer; }
 button, a, summary { text-decoration: none; color: inherit; font-weight: 700; }
 button, a, h1, h2, summary, .bar, nav, .toolbar, .views, .search, .sort, .tags {
   display: flex;
@@ -159,7 +159,7 @@ details input[type=search] { font-size: 15px; }
   text-align: left;
 }
 .options svg, #reset svg { width: 16px; height: 16px; }
-.options button:hover, #reset:hover { background: var(--control); color: white; }
+.options button:hover, #reset:hover, #copyLink:hover { background: var(--control); color: white; }
 .options button[aria-pressed=true] { background: var(--active); color: var(--green); }
 #reset { color: var(--green); }
 .options p { margin: 8px; }
@@ -199,33 +199,28 @@ dialog::backdrop { background: #000a; backdrop-filter: blur(5px); }
 model-viewer { --progress-bar-color: var(--green); touch-action: none; }
 #viewerStatus { position: relative; pointer-events: none; text-align: center; padding: 12px; }
 .dialogDetails { padding: 26px 32px 30px; }
-.modelTitle, .dialogActions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.modelTitle { flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.modelTitle, .dialogActions { display: flex; flex-wrap: wrap; }
+.modelTitle { align-items: baseline; gap: 4px 14px; }
 #modelName { font-size: 30px; font-weight: 800; letter-spacing: -.9px; line-height: 1.2; }
 dialog .owner { font-size: 16px; margin: 0; }
 #modelName:focus { outline: none; }
 dialog .tags { margin: 16px 0 26px; }
-.dialogActions { flex-wrap: wrap; }
+.dialogActions { align-items: center; gap: 12px; }
 #copyLink {
   border: 1px solid #dce8f629;
   color: var(--muted);
 }
-#copyLink:hover { background: var(--control); color: white; }
 #slotDialog { width: min(394px, 94vw); border-radius: 18px; }
 #slotDialog .dialogDetails { display: grid; gap: 14px; padding: 22px; }
 #slotTitle { font-size: 20px; overflow-wrap: anywhere; }
 #slotSelect, #slotOptions {
-  background: var(--control);
   border: var(--edge);
   border-radius: 14px;
   font: inherit;
   font-size: 16px;
 }
 #slotSelect {
+  background: var(--control);
   justify-content: space-between;
   height: 45px;
   padding: 0 15px;
@@ -347,7 +342,37 @@ article:hover img { transform: scale(1.045); }
 .list .preview { aspect-ratio: auto; border-bottom: none; }
 .list img { max-width: 260px; }
 #message { text-align: center; padding: 70px 0; color: var(--muted); }
-footer { margin-top: 40px; border-top: var(--edge); color: var(--muted); padding: 22px 0; }
+footer {
+  margin-top: 56px;
+  padding-block: 56px;
+  border-top: 1px solid rgb(27 217 106 / 12%);
+  background: linear-gradient(105deg, #132019, #0a120e 85%);
+  color: rgb(220 232 246 / 76%);
+}
+.footerContent {
+  display: grid;
+  grid-template-columns: 1fr repeat(3, auto);
+  gap: 32px clamp(32px, 5vw, 88px);
+}
+.footerAbout a {
+  width: fit-content;
+  color: white;
+  font-size: 19px;
+  letter-spacing: -.45px;
+}
+.footerAbout p { margin-top: 16px; font-weight: 400; line-height: 1.55; }
+.footerLinks { display: grid; justify-items: start; align-content: start; gap: 10px; }
+.footerLinks h2 { font-size: 16px; margin-block: 5px 4px; letter-spacing: -.2px; }
+.footerLinks a { font-weight: 400; }
+footer a:is(:hover, :focus-visible) { color: var(--green); }
+@media (max-width: 800px) {
+  footer { margin-top: 36px; padding-block: 36px; }
+  .footerContent { grid-template-columns: repeat(3, 1fr); gap: 24px 14px; }
+  .footerAbout { grid-column: 1 / -1; }
+}
+@media (max-width: 440px) {
+  .footerContent { grid-template-columns: repeat(2, 1fr); }
+}
 @media (max-width: 1140px) {
   .bar { gap: 16px; }
   nav button { padding-inline: 11px; }

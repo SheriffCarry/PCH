@@ -11,6 +11,8 @@ const search = byId("search");
 const sort = byId("sort");
 const filters = byId("filters");
 const results = byId("results");
+const message = byId("message");
+const cardTemplate = byId("card").content.firstElementChild;
 const dialog = byId("modelDialog");
 const viewer = byId("viewer");
 const statusText = byId("viewerStatus");
@@ -32,8 +34,7 @@ function makeFilters(group, values, selection, icon) {
     button.append(symbol, value);
     button.setAttribute("aria-pressed", "false");
     button.onclick = () => {
-      if (selection.has(value)) selection.delete(value);
-      else selection.add(value);
+      if (!selection.delete(value)) selection.add(value);
       button.setAttribute("aria-pressed", selection.has(value));
       render();
     };
@@ -55,7 +56,6 @@ const slotOptions = byId("slotOptions");
 const downloadStatus = byId("downloadStatus");
 const confirmDownload = byId("confirmDownload");
 const confirmInstall = byId("confirmInstall");
-byId("installModel").hidden = location.origin !== new URL(metadata().url).origin;
 const installToast = byId("installToast");
 let installToastTimer;
 function selectSlot(slot) {
@@ -104,18 +104,24 @@ slotOptions.ontoggle = () => {
 window.addEventListener("resize", () => {
   if (slotOptions.matches(":popover-open")) positionSlots();
 });
-slotOptions.onkeydown = event => {
-  const next = {
-    ArrowDown: event.target.nextElementSibling || slotOptions.firstElementChild,
-    ArrowUp: event.target.previousElementSibling || slotOptions.lastElementChild,
-    Home: slotOptions.firstElementChild,
-    End: slotOptions.lastElementChild
+
+function navigate(event, items, previous, next) {
+  const index = items.indexOf(event.target);
+  if (index < 0) return;
+  const target = {
+    [previous]: items.at(index - 1),
+    [next]: items[(index + 1) % items.length],
+    Home: items[0],
+    End: items.at(-1)
   }[event.key];
-  if (next) {
+  if (target) {
     event.preventDefault();
-    next.focus();
+    target.focus();
+    return target;
   }
-};
+}
+const slotButtons = [...slotOptions.children];
+slotOptions.onkeydown = event => navigate(event, slotButtons, "ArrowUp", "ArrowDown");
 
 function chooseSlot(model, install = false) {
   const controller = new AbortController();
@@ -169,8 +175,8 @@ async function installModel(model, slot, signal) {
   slotSelect.disabled = confirmInstall.disabled = false;
 }
 
-picker.onclick = event => {
-  if (event.target === picker) picker.close();
+picker.onclick = dialog.onclick = event => {
+  if (event.target === event.currentTarget) event.currentTarget.close();
 };
 
 async function downloadModel(model, slot, signal) {
@@ -199,14 +205,13 @@ async function downloadModel(model, slot, signal) {
 
 function setDetails(container, model) {
   const owner = container.querySelector(".owner");
-  owner.replaceChildren();
   if (model.ownerlink) {
     const link = document.createElement("a");
     link.textContent = model.owner;
     link.href = model.ownerlink;
     link.target = "_blank";
     link.rel = "noopener";
-    owner.append("by ", link);
+    owner.replaceChildren("by ", link);
   } else {
     owner.textContent = model.owner ? "by " + model.owner : "Unknown creator";
   }
@@ -214,28 +219,26 @@ function setDetails(container, model) {
   download.onclick = () => chooseSlot(model);
   download.title = "Download " + model.name + " (.glb)";
   download.setAttribute("aria-label", download.title);
-  const tags = container.querySelector(".tags");
-  tags.replaceChildren();
-  for (const tag of model.tags) {
+  container.querySelector(".tags").replaceChildren(...model.tags.map(tag => {
     const chip = document.createElement("span");
     chip.textContent = tag;
-    tags.append(chip);
-  }
+    return chip;
+  }));
 }
 
 async function openPreview(model) {
   byId("modelName").textContent = model.name;
   byId("installModel").onclick = () => chooseSlot(model, true);
   setDetails(dialog, model);
-  const linkLabel = byId("copyLink").querySelector("span");
+  const copyLink = byId("copyLink");
+  const linkLabel = copyLink.querySelector("span");
   linkLabel.textContent = "Copy link";
-  byId("copyLink").onclick = async () => {
-    const url = new URL(modelPath(model), siteRoot);
+  copyLink.onclick = async () => {
     try {
-      await navigator.clipboard.writeText(url.href);
+      await navigator.clipboard.writeText(model.url.href);
       linkLabel.textContent = "Copied";
     } catch {
-      window.prompt("Copy this preview link", url.href);
+      window.prompt("Copy this preview link", model.url.href);
     }
   };
   const scene = document.createElement("model-viewer");
@@ -284,21 +287,18 @@ function syncPreview() {
   picker.close();
   const requested = new URLSearchParams(location.search).get("model");
   const path = location.pathname.replace(/\/(index\.html)?$/, "");
-  const model = models.find(item => path === siteRoot.pathname + modelPath(item))
+  const model = models.find(item => path === item.url.pathname)
     || models.find(item => item.name === requested);
   updateMetadata(model);
   if (!model) {
     dialog.close();
     return;
   }
-  history.replaceState(history.state, "", new URL(modelPath(model), siteRoot));
+  history.replaceState(history.state, "", model.url);
   if (byId("glbPanel").hidden) byId("glbs").click();
   openPreview(model);
 }
 
-dialog.onclick = event => {
-  if (event.target === dialog) dialog.close();
-};
 dialog.onclose = () => {
   if (dialog.open) return;
   clearTimeout(installToastTimer);
@@ -313,35 +313,33 @@ dialog.onclose = () => {
   }
 };
 
-function makeCard(model) {
-  const card = byId("card").content.firstElementChild.cloneNode(true);
+function getCard(model) {
+  if (model.card) return model.card;
+  const card = cardTemplate.cloneNode(true);
   const image = card.querySelector("img");
-  const preview = (/\.glb$/i.test(model.downloadUrl)
-    ? model.downloadUrl.replace(/\.glb$/i, ".webp")
-    : null);
-  image.loading = "lazy";
+  const preview = model.downloadUrl.replace(/\.glb$/i, ".webp");
   function showPlaceholder() {
+    model.card = null; // Retry failed thumbnails on the next render.
     image.onerror = null;
     image.src = new URL("./assets/icon.png", import.meta.url);
     image.style.width = "20%";
   }
-  if (preview) {
+  if (preview === model.downloadUrl) showPlaceholder();
+  else {
     image.onerror = showPlaceholder;
     image.src = preview;
-  } else {
-    showPlaceholder();
   }
   setDetails(card, model);
   const open = card.querySelector(".openPreview");
   open.textContent = model.name;
-  open.setAttribute("aria-haspopup", "dialog");
-  open.href = new URL(modelPath(model), siteRoot);
+  open.href = model.url;
   open.onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     history.pushState({ fromCatalog: true }, "", open.href);
     syncPreview();
   };
+  model.card = card;
   return card;
 }
 
@@ -350,7 +348,7 @@ function render() {
   const matches = models.filter(model => {
     if (selectedCreators.size && !selectedCreators.has(model.owner)) return false;
     if (selectedTags.size && !model.tags.some(tag => selectedTags.has(tag))) return false;
-    return [model.name, model.owner, ...model.tags].join(" ").toLowerCase().includes(query);
+    return model.searchText.includes(query);
   });
   if (sort.value !== "featured") {
     const direction = sort.value === "alpha" ? 1 : -1;
@@ -359,10 +357,8 @@ function render() {
 
   byId("reset").hidden = !selectedTags.size && !selectedCreators.size && !query;
   byId("count").textContent = matches.length;
-  results.replaceChildren(...matches.map(makeCard));
-  byId("message").hidden = matches.length > 0;
-  byId("message").textContent = "No models found. Try another search or clear the filters.";
-  lucide.createIcons();
+  results.replaceChildren(...matches.map(getCard));
+  message.hidden = matches.length > 0;
 }
 
 function reset() {
@@ -385,10 +381,14 @@ async function load() {
   const catalog = await response.json();
   models = catalog.map(model => ({
     ...model,
+    url: new URL(modelPath(model), siteRoot),
+    searchText: [model.name, model.owner, ...model.tags].join(" ").toLowerCase(),
     downloadUrl: new URL(model.downloadUrl, contentRoot).href
   }));
   makeFilters("tags", models.flatMap(model => model.tags), selectedTags, "tag");
   makeFilters("creators", models.map(model => model.owner).filter(Boolean), selectedCreators, "user");
+  lucide.createIcons({ root: filters });
+  message.textContent = "No models found. Try another search or clear the filters.";
   render();
   window.addEventListener("popstate", syncPreview);
   syncPreview();
@@ -436,18 +436,8 @@ function setupResourceTabs() {
 
   for (const tab of tabs) tab.addEventListener("click", () => select(tab));
   tablist.addEventListener("keydown", event => {
-    const index = tabs.indexOf(event.target);
-    if (index < 0) return;
-    const next = {
-      ArrowLeft: (index - 1 + tabs.length) % tabs.length,
-      ArrowRight: (index + 1) % tabs.length,
-      Home: 0,
-      End: tabs.length - 1
-    }[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    tabs[next].focus();
-    select(tabs[next]);
+    const tab = navigate(event, tabs, "ArrowLeft", "ArrowRight");
+    if (tab) select(tab);
   });
 
   positionIndicator();
@@ -456,8 +446,8 @@ function setupResourceTabs() {
 }
 
 setupResourceTabs();
-lucide.createIcons();
+lucide.createIcons({ inTemplates: true });
 load().catch(error => {
   console.error(error);
-  byId("message").textContent = "Unable to load the GLB catalog. Please try again later.";
+  message.textContent = "Unable to load the GLB catalog. Please try again later.";
 });
