@@ -1,0 +1,8 @@
+{
+  "NERV": { "from": "#ff3030", "to": "#000000", "animated": true },
+  "DEV":  { "from": "#ffc300", "to": "#ff8336", "animated": true },
+  "*":    { "from": "#ee9af9", "to": "#fdbaba", "animated": true },
+  "Fame": { "from": "#febc83", "to": "#febc83", "animated": false },
+  "aim":  { "from": "#ffffff", "to": "#fb1f1f", "animated": false },
+  "vsn":  { "from": "#8a508d", "to": "#58508d", "animated": true }
+}
