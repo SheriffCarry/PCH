@@ -230,5 +230,78 @@
       "Engraved",
       "Realistic"
     ]
+  },
+  {
+    "name": "AWM",
+    "owner": "974390566xy",
+    "ownerlink": "https://sketchfab.com/974390566xy",
+    "downloadUrl": "resources/glb/awm.glb",
+    "tags": [
+      "Sniper",
+      "Realistic"
+    ]
+  },
+  {
+    "name": "Barrett MRAD",
+    "owner": "DJMaesen",
+    "ownerlink": "https://sketchfab.com/bumstrum",
+    "downloadUrl": "resources/glb/Barrett MRAD.glb",
+    "tags": [
+      "Sniper",
+      "Tactical"
+    ]
+  },
+  {
+    "name": "Honey Badger",
+    "owner": "TastyTony",
+    "ownerlink": "https://sketchfab.com/TastyTony",
+    "downloadUrl": "resources/glb/honey_badger.glb",
+    "tags": [
+      "Rifle",
+      "Tactical",
+      "Low poly"
+    ]
+  },
+  {
+    "name": "QBZ-192",
+    "owner": "TastyTony",
+    "ownerlink": "https://sketchfab.com/TastyTony",
+    "downloadUrl": "resources/glb/low-poly_qbz-192.glb",
+    "tags": [
+      "Rifle",
+      "Modern",
+      "Low poly"
+    ]
+  },
+  {
+    "name": "HK416 Low Poly",
+    "owner": "TastyTony",
+    "ownerlink": "https://sketchfab.com/TastyTony",
+    "downloadUrl": "resources/glb/lp_hk416.glb",
+    "tags": [
+      "Rifle",
+      "Tactical",
+      "Low poly"
+    ]
+  },
+  {
+    "name": "Remington 700",
+    "owner": "DJMaesen",
+    "ownerlink": "https://sketchfab.com/bumstrum",
+    "downloadUrl": "resources/glb/Remington 700.glb",
+    "tags": [
+      "Sniper",
+      "Realistic"
+    ]
+  },
+  {
+    "name": "RGX 11z Claw",
+    "owner": "MR.SEVEN",
+    "ownerlink": "https://sketchfab.com/Ta-Shuo-Zhi-Shi-Nan-Gui-Mi-777",
+    "downloadUrl": "resources/glb/rgx_11z_claw_knife.glb",
+    "tags": [
+      "Melee",
+      "Knife"
+    ]
   }
 ]
