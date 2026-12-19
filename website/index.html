@@ -23,9 +23,9 @@
   <meta property="og:image:alt" content="Protox Community Hub">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="src/assets/icon.png">
-  <link rel="stylesheet" href="src/style.css?v=6">
+  <link rel="stylesheet" href="src/style.css?v=7">
   <script defer src="src/assets/lucide.min.js"></script>
-  <script type="module" src="src/app.js?v=6"></script>
+  <script type="module" src="src/app.js?v=7"></script>
 </head>
 <body>
   <header>
@@ -126,11 +126,11 @@
       <div class="tags"></div>
       <div class="dialogActions">
         <button class="download" aria-haspopup="dialog"><i data-lucide="download"></i>Download</button>
-        <button id="copyCss" hidden><i data-lucide="copy"></i><span aria-live="polite">Copy CSS</span></button>
+        <button id="copyCss" hidden><i data-lucide="clipboard"></i><span aria-live="polite">Copy CSS</span></button>
         <button id="installModel" class="install" aria-haspopup="dialog"><i data-lucide="package-plus"></i>Install</button>
         <button id="copyLink"><i data-lucide="link"></i><span aria-live="polite">Copy link</span></button>
       </div>
-      <p id="themeStatus" role="status"></p>
+      <p id="themeStatus" class="actionStatus" role="status"></p>
     </div>
     <div id="installToast" role="status" hidden>
       <i data-lucide="check" aria-hidden="true"></i>
@@ -147,7 +147,7 @@
       <div id="slotOptions" popover role="group" aria-label="Weapon slot"></div>
       <button class="install" id="confirmInstall" hidden><i data-lucide="package-plus"></i>Install</button>
       <button class="download" id="confirmDownload"><i data-lucide="download"></i>Download</button>
-      <p id="downloadStatus" role="status"></p>
+      <p id="downloadStatus" class="actionStatus" role="status"></p>
     </div>
   </dialog>
   <template id="gallery">

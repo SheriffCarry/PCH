@@ -7,5 +7,14 @@
     "tags": ["anime", "white", "cute"],
     "downloadUrl": "resources/css/sumi.css",
     "ownerlink": "https://discord.com/users/619377929951903754"
+  },
+  {
+    "name": "nervsite",
+    "owner": "CarrySheriff",
+    "Image": "resources/css/cssimg/nervsite.webp",
+    "ingameImage": "resources/css/cssimg/nervsite_ingame.webp",
+    "tags": ["anime", "white", "red", "evangelion"],
+    "downloadUrl": "resources/css/nervsite.css",
+    "ownerlink": "https://discord.com/users/619377929951903754"
   }
 ]

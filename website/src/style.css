@@ -206,7 +206,7 @@ dialog .owner { font-size: 16px; margin: 0; }
 #modelName:focus { outline: none; }
 dialog .tags { margin: 16px 0 26px; }
 .dialogActions { align-items: center; gap: 12px; }
-#copyLink, #copyCss {
+#copyLink {
   border: 1px solid #dce8f629;
   color: var(--muted);
 }
@@ -260,8 +260,8 @@ dialog .tags { margin: 16px 0 26px; }
   outline-color: var(--green);
 }
 #slotDialog .download, #slotDialog .install { height: 41px; font-size: 15px; }
-#downloadStatus { font-size: 14px; color: var(--muted); }
-#downloadStatus.error {
+.actionStatus { font-size: 14px; color: var(--muted); }
+.actionStatus.error {
   padding: 11px 14px;
   border: 1px solid #ff65654d;
   border-radius: 11px;
@@ -291,7 +291,8 @@ dialog .tags { margin: 16px 0 26px; }
   pointer-events: none;
 }
 #installToast svg { stroke-width: 3; }
-#downloadStatus:empty { display: none; }
+.actionStatus:empty { display: none; }
+.dialogActions ~ .actionStatus { margin-top: 14px; }
 @media (max-width: 690px) {
   .stage { height: min(48dvh, 80vw); }
   .dialogDetails { padding: 18px; }
@@ -310,7 +311,6 @@ article:hover .preview img { transform: scale(1.045); }
 #cssPanel .preview img { width: 100%; max-width: none; filter: none; }
 #cssPanel .list .preview { aspect-ratio: 1.78; align-self: center; }
 #modelDialog.theme .stage { height: auto; aspect-ratio: 1920 / 1052; max-height: 56dvh; width: 100%; background: #111; }
-#copyCss:hover { background: var(--control); color: white; }
 .gallery { position: relative; height: 100%; max-width: 100%; aspect-ratio: 1920 / 1052; margin: auto; overflow: hidden; }
 .slides { display: flex; height: 100%; transition: transform .28s ease; }
 .slides > div { flex: 0 0 100%; min-width: 0; overflow: hidden; }
@@ -339,7 +339,6 @@ article:hover .preview img { transform: scale(1.045); }
 .gallery.ingame .nextShot svg { transform: rotate(180deg); }
 @media (hover: none) { .nextShot { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .slides, .nextShot { transition: none; } }
-#themeStatus:not(:empty), .cardError { color: #ff9898; font-size: 14px; margin-top: 12px; }
 .cardError { grid-column: 1 / -1; margin: 0; }
 .info {
   display: grid;
@@ -351,7 +350,7 @@ article:hover .preview img { transform: scale(1.045); }
 .owner { color: var(--muted); font-size: 13px; margin-top: 3px; overflow-wrap: anywhere; }
 .owner a { display: inline; font-weight: 600; color: #449cff; }
 .owner a:hover { text-decoration: underline; }
-.download, .install {
+.download, .install, #copyCss {
   background: var(--active);
   color: var(--green);
 }
@@ -362,8 +361,8 @@ article:hover .preview img { transform: scale(1.045); }
   gap: 6px;
   border-radius: 11px;
 }
-.download svg, .install svg { width: 16px; height: 16px; stroke-width: 2.3; }
-.download:enabled:hover, .install:enabled:hover { background: var(--green); color: black; }
+.download svg, .install svg, #copyCss svg { width: 16px; height: 16px; stroke-width: 2.3; }
+.download:enabled:hover, .install:enabled:hover, #copyCss:enabled:hover { background: var(--green); color: black; }
 .tags { grid-column: 1 / -1; gap: 6px; flex-wrap: wrap; }
 .tags span { background: var(--control); font-size: 12px; border-radius: 8px; padding: 4px 9px; font-weight: 600; }
 @media (min-width: 571px) {

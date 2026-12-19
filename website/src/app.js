@@ -24,6 +24,8 @@ let activeType;
 const catalogs = new Map();
 const copyCss = byId("copyCss");
 const themeStatus = byId("themeStatus");
+const installProgress = "Installing in NERV Client...";
+const connectionError = "Can't reach NERV. Open the updated client and allow local network access for PCH.";
 
 function makeFilters(group, values, selection, icon) {
   const options = byId(group);
@@ -145,7 +147,7 @@ function chooseSlot(model, install = false) {
 async function installModel(model, slot, signal) {
   slotSelect.disabled = confirmInstall.disabled = true;
   downloadStatus.classList.remove("error");
-  downloadStatus.textContent = "Installing in NERV Client...";
+  downloadStatus.textContent = installProgress;
   const slug = modelPath(model).slice("glb/".length);
   try {
     const response = await requestInstall(slot, slug, signal);
@@ -164,7 +166,7 @@ async function installModel(model, slot, signal) {
     downloadStatus.textContent = errors[response.status] || "NERV could not save the swap. Try again.";
   } catch {
     if (signal.aborted || !picker.open) return;
-    downloadStatus.textContent = "Can't reach NERV. Open the updated client and allow local network access for PCH.";
+    downloadStatus.textContent = connectionError;
   }
   downloadStatus.classList.add("error");
   slotSelect.disabled = confirmInstall.disabled = false;
@@ -291,7 +293,7 @@ async function downloadTheme(theme, button, container) {
     saveFile(await response.blob(), theme.name + ".css");
   } catch {
     const error = document.createElement("p");
-    error.className = "cardError";
+    error.className = "cardError actionStatus error";
     error.setAttribute("role", "alert");
     error.textContent = "Download failed. Please try again.";
     container.querySelector(".info, .dialogDetails").append(error);
@@ -302,7 +304,8 @@ async function downloadTheme(theme, button, container) {
 
 async function installTheme(theme, button, signal) {
   button.disabled = true;
-  themeStatus.textContent = "Installing in NERV Client...";
+  themeStatus.classList.remove("error");
+  themeStatus.textContent = installProgress;
   try {
     const response = await requestInstall("css", theme.url.pathname.split("/").pop(), signal);
     if (signal.aborted) return;
@@ -314,10 +317,13 @@ async function installTheme(theme, button, signal) {
         409: "Another install or style change is in progress. Try again.",
         503: "Open a regular NERV Client window and try again."
       };
+      themeStatus.classList.add("error");
       themeStatus.textContent = errors[response.status] || "NERV could not install this theme. Try again.";
     }
   } catch {
-    if (!signal.aborted) themeStatus.textContent = "Open an updated NERV Client and allow local network access for PCH.";
+    if (signal.aborted) return;
+    themeStatus.classList.add("error");
+    themeStatus.textContent = connectionError;
   } finally {
     if (!signal.aborted) button.disabled = false;
   }
