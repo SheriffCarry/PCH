@@ -6,7 +6,8 @@ export function modelPath(model, type = "glb") {
 }
 
 export function metadata(model) {
-  const title = model ? model.name + " - Protox Community Hub" : "Protox Community Hub";
+  const suffix = model?.type === "css" && model.owner || "Protox Community Hub";
+  const title = model ? model.name + " - " + suffix : "Protox Community Hub";
   const credit = model?.owner ? " by " + model.owner : "";
   const description = model?.type === "css"
     ? "Preview and download " + model.name + credit + ", a CSS theme for Protox.io."

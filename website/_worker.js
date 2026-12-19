@@ -23,7 +23,7 @@ export default {
       const model = await findResource(type, slug);
       if (!model) return page;
 
-      const title = model.name + " - Protox Community Hub";
+      const title = model.name + " - " + (type === "css" && model.owner || "Protox Community Hub");
       const credit = model.owner ? " by " + model.owner : "";
       const description = type === "css"
         ? "Preview and download " + model.name + credit + ", a CSS theme for Protox.io."
