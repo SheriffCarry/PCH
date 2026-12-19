@@ -22,7 +22,7 @@ const selectedCreators = new Set();
 let models = [];
 let activeType;
 const catalogs = new Map();
-const shotControls = byId("shotControls");
+const copyCss = byId("copyCss");
 const themeStatus = byId("themeStatus");
 
 function makeFilters(group, values, selection, icon) {
@@ -248,12 +248,46 @@ function showInstalled() {
   installToastTimer = setTimeout(() => { installToast.hidden = true; }, 2000);
 }
 
+async function fetchTheme(theme, signal) {
+  const response = await fetch(theme.downloadUrl, { signal });
+  if (!response.ok) throw new Error("CSS unavailable");
+  return response;
+}
+
+async function copyTheme(theme, signal) {
+  const label = copyCss.querySelector("span");
+  copyCss.disabled = true;
+  label.textContent = "Copying...";
+  try {
+    const text = fetchTheme(theme, signal).then(response => response.text());
+    if (window.ClipboardItem && navigator.clipboard?.write) {
+      // Start the clipboard write during the click, even if the stylesheet is still loading.
+      const blob = text.then(css => new Blob([css], { type: "text/plain" }));
+      await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
+    } else {
+      const css = await text;
+      signal.throwIfAborted();
+      await navigator.clipboard.writeText(css);
+    }
+    if (!signal.aborted) label.textContent = "Copied";
+  } catch {
+    if (!signal.aborted) label.textContent = "Copy failed";
+  } finally {
+    if (!signal.aborted) {
+      setTimeout(() => {
+        if (signal.aborted) return;
+        label.textContent = "Copy CSS";
+        copyCss.disabled = false;
+      }, 1500);
+    }
+  }
+}
+
 async function downloadTheme(theme, button, container) {
   button.disabled = true;
   container.querySelector(".cardError")?.remove();
   try {
-    const response = await fetch(theme.downloadUrl);
-    if (!response.ok) throw new Error("CSS unavailable");
+    const response = await fetchTheme(theme);
     saveFile(await response.blob(), theme.name + ".css");
   } catch {
     const error = document.createElement("p");
@@ -290,29 +324,76 @@ async function installTheme(theme, button, signal) {
 }
 
 function showTheme(theme) {
-  const buttons = [...shotControls.children];
-  const shots = [theme.Image, theme.ingameImage];
-  function select(index) {
-    buttons.forEach((button, i) => button.setAttribute("aria-pressed", i === index));
-    const image = new Image();
-    image.alt = theme.name + " - " + buttons[index].textContent;
-    statusText.textContent = "Loading screenshot...";
-    image.onload = () => {
-      if (image.isConnected) statusText.textContent = "";
-    };
-    image.onerror = () => {
-      if (!image.isConnected) return;
-      image.remove();
-      statusText.textContent = "Screenshot unavailable.";
-    };
-    viewer.replaceChildren(image);
-    image.src = shots[index];
+  const gallery = byId("gallery").content.firstElementChild.cloneNode(true);
+  const slides = gallery.querySelector(".slides");
+  const button = gallery.querySelector("button");
+  const images = [...slides.querySelectorAll("img")];
+  let current = 0;
+  let scale = 1, x = 0, y = 0;
+  let drag;
+  viewer.replaceChildren(gallery);
+
+  function status() {
+    if (!gallery.isConnected) return;
+    const image = images[current];
+    statusText.textContent = !image.complete ? "Loading screenshot..."
+      : image.naturalWidth ? "" : "Screenshot unavailable.";
   }
-  buttons.forEach((button, i) => button.onclick = () => select(i));
+  images.forEach((image, i) => {
+    image.alt = theme.name + (i ? " - In game" : " - Home screen");
+    image.onload = image.onerror = status;
+    image.src = i ? theme.ingameImage : theme.Image;
+  });
+
+  function transform() {
+    const limitX = gallery.clientWidth * (scale - 1) / 2;
+    const limitY = gallery.clientHeight * (scale - 1) / 2;
+    x = Math.max(-limitX, Math.min(limitX, x));
+    y = Math.max(-limitY, Math.min(limitY, y));
+    images[current].style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    slides.classList.toggle("zoomed", scale > 1);
+  }
+  gallery.addEventListener("wheel", event => {
+    if (!event.deltaY || !images[current].naturalWidth) return;
+    event.preventDefault();
+    const rect = gallery.getBoundingClientRect();
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rect.height : 1);
+    const next = Math.min(5, Math.max(1, scale * Math.exp(-delta * .002)));
+    const ratio = next / scale;
+    x = x * ratio + (event.clientX - rect.left - rect.width / 2) * (1 - ratio);
+    y = y * ratio + (event.clientY - rect.top - rect.height / 2) * (1 - ratio);
+    scale = next;
+    transform();
+  }, { passive: false });
+  slides.onpointerdown = event => {
+    if (scale === 1 || event.button !== 0 || !event.isPrimary) return;
+    slides.setPointerCapture(event.pointerId);
+    drag = { id: event.pointerId, x: event.clientX - x, y: event.clientY - y };
+  };
+  slides.onpointermove = event => {
+    if (drag?.id !== event.pointerId) return;
+    x = event.clientX - drag.x;
+    y = event.clientY - drag.y;
+    transform();
+  };
+  slides.onlostpointercapture = () => { drag = null; };
+
+  function select(index) {
+    drag = null;
+    scale = 1;
+    transform();
+    current = index;
+    gallery.classList.toggle("ingame", index === 1);
+    button.setAttribute("aria-label", index ? "Show home screen" : "Show in-game screenshot");
+    images.forEach((image, i) => image.setAttribute("aria-hidden", i !== current));
+    status();
+  }
+  button.onclick = () => select(1 - current);
   dialog.onkeydown = event => {
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
-      select(buttons[0].getAttribute("aria-pressed") === "true" ? 1 : 0);
+      const index = event.key === "ArrowRight" ? 1 : 0;
+      if (index !== current) select(index);
     }
   };
   select(0);
@@ -337,13 +418,16 @@ async function openPreview(model) {
   const install = byId("installModel");
   install.disabled = false;
   dialog.classList.toggle("theme", theme);
-  shotControls.hidden = !theme;
+  copyCss.hidden = !theme;
   themeStatus.textContent = "";
   dialog.querySelector(".cardError")?.remove();
   dialog.onkeydown = null;
   if (theme) {
     const controller = new AbortController();
     dialog.addEventListener("close", () => controller.abort(), { once: true });
+    copyCss.disabled = false;
+    copyCss.querySelector("span").textContent = "Copy CSS";
+    copyCss.onclick = () => copyTheme(model, controller.signal);
     install.removeAttribute("aria-haspopup");
     install.onclick = () => installTheme(model, install, controller.signal);
   } else {
