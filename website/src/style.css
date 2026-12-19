@@ -306,7 +306,17 @@ dialog .tags { margin: 16px 0 26px; }
   filter: brightness(1.25) drop-shadow(0 9px 6px #0005);
   transition: transform .2s ease;
 }
-article:hover img { transform: scale(1.045); }
+article:hover .preview img { transform: scale(1.045); }
+#cssPanel .preview img { width: 100%; max-width: none; filter: none; }
+#cssPanel .list .preview { aspect-ratio: 1.78; align-self: center; }
+#modelDialog.theme .stage { height: auto; aspect-ratio: 1920 / 1052; max-height: 56dvh; width: 100%; background: #111; }
+#viewer img { width: 100%; height: 100%; object-fit: contain; }
+#shotControls { display: flex; justify-content: center; gap: 6px; padding: 12px; border-bottom: var(--edge); }
+#shotControls button { padding: 8px 14px; border-radius: 10px; color: var(--muted); font-size: 14px; }
+#shotControls button:hover { background: var(--control); }
+#shotControls button[aria-pressed=true] { color: var(--green); background: var(--active); }
+#themeStatus:not(:empty), .cardError { color: #ff9898; font-size: 14px; margin-top: 12px; }
+.cardError { grid-column: 1 / -1; margin: 0; }
 .info {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

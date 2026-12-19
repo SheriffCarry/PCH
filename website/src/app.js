@@ -1,11 +1,12 @@
-import { metadata, modelPath } from "./metadata.mjs";
+import { metadata, modelPath } from "./metadata.mjs?v=5";
 import { forSlot, slots } from "./glb.mjs";
 
 const base = document.querySelector("base");
 base.href = document.baseURI;
 const siteRoot = new URL(base.href);
 const contentRoot = new URL("https://raw.githubusercontent.com/imnotkoolkid/PCH/refs/heads/main/");
-const catalogPath = location.pathname.includes("/glb/") ? siteRoot.pathname : location.pathname;
+const catalogPath = /\/(glb|css)\//.test(location.pathname) ? siteRoot.pathname : location.pathname;
+const isThemePage = () => location.pathname.startsWith(siteRoot.pathname + "css/");
 const byId = id => document.getElementById(id);
 const search = byId("search");
 const sort = byId("sort");
@@ -19,6 +20,10 @@ const statusText = byId("viewerStatus");
 const selectedTags = new Set();
 const selectedCreators = new Set();
 let models = [];
+let activeType;
+const catalogs = new Map();
+const shotControls = byId("shotControls");
+const themeStatus = byId("themeStatus");
 
 function makeFilters(group, values, selection, icon) {
   const options = byId(group);
@@ -40,7 +45,7 @@ function makeFilters(group, values, selection, icon) {
     };
     return button;
   });
-  options.append(...buttons, empty);
+  options.replaceChildren(...buttons, empty);
   input.oninput = () => {
     const query = input.value.trim().toLowerCase();
     for (const button of buttons) {
@@ -143,21 +148,11 @@ async function installModel(model, slot, signal) {
   downloadStatus.textContent = "Installing in NERV Client...";
   const slug = modelPath(model).slice("glb/".length);
   try {
-    const response = await fetch("http://127.0.0.1:49371/pch/v1/install/" + slot + "/" + slug, {
-      method: "POST",
-      headers: { "X-PCH-Install": "1" },
-      credentials: "omit",
-      redirect: "error",
-      signal: AbortSignal.any([signal, AbortSignal.timeout(75000)])
-    });
+    const response = await requestInstall(slot, slug, signal);
     if (signal.aborted || !picker.open) return;
     if (response.status === 204) {
       picker.close();
-      clearTimeout(installToastTimer);
-      installToast.hidden = false;
-      installToastTimer = setTimeout(() => {
-        installToast.hidden = true;
-      }, 2000);
+      showInstalled();
       return;
     }
     const errors = {
@@ -188,11 +183,7 @@ async function downloadModel(model, slot, signal) {
     if (!response.ok) throw new Error("Download unavailable");
     const file = await forSlot(await response.blob(), slot);
     if (signal.aborted || !picker.open) return;
-    const link = document.createElement("a");
-    link.download = model.name + " - " + slots[slot] + ".glb";
-    link.href = URL.createObjectURL(file);
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    saveFile(file, model.name + " - " + slots[slot] + ".glb");
     picker.close();
   } catch (error) {
     if (signal.aborted || !picker.open) return;
@@ -201,6 +192,14 @@ async function downloadModel(model, slot, signal) {
     downloadStatus.textContent = "Download failed. Please try again.";
     slotSelect.disabled = confirmDownload.disabled = false;
   }
+}
+
+function saveFile(file, filename) {
+  const link = document.createElement("a");
+  link.download = filename;
+  link.href = URL.createObjectURL(file);
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 }
 
 function setDetails(container, model) {
@@ -216,8 +215,15 @@ function setDetails(container, model) {
     owner.textContent = model.owner ? "by " + model.owner : "Unknown creator";
   }
   const download = container.querySelector(".download");
-  download.onclick = () => chooseSlot(model);
-  download.title = "Download " + model.name + " (.glb)";
+  download.disabled = false;
+  if (model.type === "css") {
+    download.removeAttribute("aria-haspopup");
+    download.onclick = () => downloadTheme(model, download, container);
+  } else {
+    download.setAttribute("aria-haspopup", "dialog");
+    download.onclick = () => chooseSlot(model);
+  }
+  download.title = "Download " + model.name + " (." + model.type + ")";
   download.setAttribute("aria-label", download.title);
   container.querySelector(".tags").replaceChildren(...model.tags.map(tag => {
     const chip = document.createElement("span");
@@ -226,21 +232,131 @@ function setDetails(container, model) {
   }));
 }
 
-async function openPreview(model) {
-  byId("modelName").textContent = model.name;
-  byId("installModel").onclick = () => chooseSlot(model, true);
-  setDetails(dialog, model);
-  const copyLink = byId("copyLink");
+function requestInstall(slot, slug, signal) {
+  return fetch("http://127.0.0.1:49371/pch/v1/install/" + slot + "/" + slug, {
+    method: "POST",
+    headers: { "X-PCH-Install": "1" },
+    credentials: "omit",
+    redirect: "error",
+    signal: AbortSignal.any([signal, AbortSignal.timeout(75000)])
+  });
+}
+
+function showInstalled() {
+  clearTimeout(installToastTimer);
+  installToast.hidden = false;
+  installToastTimer = setTimeout(() => { installToast.hidden = true; }, 2000);
+}
+
+async function downloadTheme(theme, button, container) {
+  button.disabled = true;
+  container.querySelector(".cardError")?.remove();
+  try {
+    const response = await fetch(theme.downloadUrl);
+    if (!response.ok) throw new Error("CSS unavailable");
+    saveFile(await response.blob(), theme.name + ".css");
+  } catch {
+    const error = document.createElement("p");
+    error.className = "cardError";
+    error.setAttribute("role", "alert");
+    error.textContent = "Download failed. Please try again.";
+    container.querySelector(".info, .dialogDetails").append(error);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function installTheme(theme, button, signal) {
+  button.disabled = true;
+  themeStatus.textContent = "Installing in NERV Client...";
+  try {
+    const response = await requestInstall("css", theme.url.pathname.split("/").pop(), signal);
+    if (signal.aborted) return;
+    if (response.status === 204) {
+      themeStatus.textContent = "";
+      showInstalled();
+    } else {
+      const errors = {
+        409: "Another install or style change is in progress. Try again.",
+        503: "Open a regular NERV Client window and try again."
+      };
+      themeStatus.textContent = errors[response.status] || "NERV could not install this theme. Try again.";
+    }
+  } catch {
+    if (!signal.aborted) themeStatus.textContent = "Open an updated NERV Client and allow local network access for PCH.";
+  } finally {
+    if (!signal.aborted) button.disabled = false;
+  }
+}
+
+function showTheme(theme) {
+  const buttons = [...shotControls.children];
+  const shots = [theme.Image, theme.ingameImage];
+  function select(index) {
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", i === index));
+    const image = new Image();
+    image.alt = theme.name + " - " + buttons[index].textContent;
+    statusText.textContent = "Loading screenshot...";
+    image.onload = () => {
+      if (image.isConnected) statusText.textContent = "";
+    };
+    image.onerror = () => {
+      if (!image.isConnected) return;
+      image.remove();
+      statusText.textContent = "Screenshot unavailable.";
+    };
+    viewer.replaceChildren(image);
+    image.src = shots[index];
+  }
+  buttons.forEach((button, i) => button.onclick = () => select(i));
+  dialog.onkeydown = event => {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      select(buttons[0].getAttribute("aria-pressed") === "true" ? 1 : 0);
+    }
+  };
+  select(0);
+}
+
+function setupCopyLink(copyLink, href) {
   const linkLabel = copyLink.querySelector("span");
   linkLabel.textContent = "Copy link";
   copyLink.onclick = async () => {
     try {
-      await navigator.clipboard.writeText(model.url.href);
+      await navigator.clipboard.writeText(href);
       linkLabel.textContent = "Copied";
     } catch {
-      window.prompt("Copy this preview link", model.url.href);
+      window.prompt("Copy this preview link", href);
     }
   };
+}
+
+async function openPreview(model) {
+  byId("modelName").textContent = model.name;
+  const theme = model.type === "css";
+  const install = byId("installModel");
+  install.disabled = false;
+  dialog.classList.toggle("theme", theme);
+  shotControls.hidden = !theme;
+  themeStatus.textContent = "";
+  dialog.querySelector(".cardError")?.remove();
+  dialog.onkeydown = null;
+  if (theme) {
+    const controller = new AbortController();
+    dialog.addEventListener("close", () => controller.abort(), { once: true });
+    install.removeAttribute("aria-haspopup");
+    install.onclick = () => installTheme(model, install, controller.signal);
+  } else {
+    install.setAttribute("aria-haspopup", "dialog");
+    install.onclick = () => chooseSlot(model, true);
+  }
+  setDetails(dialog, model);
+  setupCopyLink(byId("copyLink"), model.url.href);
+  if (theme) {
+    showTheme(model);
+    dialog.showModal();
+    return;
+  }
   const scene = document.createElement("model-viewer");
   scene.setAttribute("alt", model.name + " 3D preview");
   scene.setAttribute("camera-controls", "");
@@ -284,6 +400,7 @@ function updateMetadata(model) {
 }
 
 function syncPreview() {
+
   picker.close();
   const requested = new URLSearchParams(location.search).get("model");
   const path = location.pathname.replace(/\/(index\.html)?$/, "");
@@ -295,7 +412,6 @@ function syncPreview() {
     return;
   }
   history.replaceState(history.state, "", model.url);
-  if (byId("glbPanel").hidden) byId("glbs").click();
   openPreview(model);
 }
 
@@ -304,7 +420,7 @@ dialog.onclose = () => {
   clearTimeout(installToastTimer);
   installToast.hidden = true;
   viewer.replaceChildren();
-  if (location.pathname.startsWith(siteRoot.pathname + "glb/")) {
+  if (isThemePage() || location.pathname.startsWith(siteRoot.pathname + "glb/")) {
     if (history.state?.fromCatalog) history.back();
     else {
       history.replaceState(null, "", catalogPath);
@@ -317,7 +433,7 @@ function getCard(model) {
   if (model.card) return model.card;
   const card = cardTemplate.cloneNode(true);
   const image = card.querySelector("img");
-  const preview = model.downloadUrl.replace(/\.glb$/i, ".webp");
+  const preview = model.Image || model.downloadUrl.replace(/\.glb$/i, ".webp");
   function showPlaceholder() {
     model.card = null; // Retry failed thumbnails on the next render.
     image.onerror = null;
@@ -370,29 +486,67 @@ function reset() {
   }
   for (const input of filters.querySelectorAll("input")) {
     input.value = "";
-    input.oninput();
+    input.oninput?.();
   }
   render();
 }
 
-async function load() {
-  const response = await fetch(new URL("data/glb.json", contentRoot));
-  if (!response.ok) throw new Error("GLB catalog unavailable");
+async function fetchCatalog(type) {
+  const response = await fetch(new URL("data/" + type + ".json", contentRoot));
+  if (!response.ok) throw new Error("Catalog unavailable");
   const catalog = await response.json();
-  models = catalog.map(model => ({
-    ...model,
-    url: new URL(modelPath(model), siteRoot),
-    searchText: [model.name, model.owner, ...model.tags].join(" ").toLowerCase(),
-    downloadUrl: new URL(model.downloadUrl, contentRoot).href
+  return catalog.map(item => ({
+    ...item, type,
+    url: new URL(modelPath(item, type), siteRoot),
+    searchText: [item.name, item.owner, ...item.tags].join(" ").toLowerCase(),
+    downloadUrl: new URL(item.downloadUrl, contentRoot).href,
+    Image: item.Image && new URL(item.Image, contentRoot).href,
+    ingameImage: item.ingameImage && new URL(item.ingameImage, contentRoot).href
   }));
-  makeFilters("tags", models.flatMap(model => model.tags), selectedTags, "tag");
-  makeFilters("creators", models.map(model => model.owner).filter(Boolean), selectedCreators, "user");
-  lucide.createIcons({ root: filters });
-  message.textContent = "No models found. Try another search or clear the filters.";
-  render();
-  window.addEventListener("popstate", syncPreview);
-  syncPreview();
+}
 
+async function load(type) {
+  const panel = byId(type + "Panel");
+  if (activeType === type && catalogs.has(type)) return;
+  activeType = type;
+  const themes = type === "css";
+  const label = themes ? "themes" : "models";
+  const previous = byId("catalogTitle").closest('[role="tabpanel"]');
+  if (previous !== panel) panel.append(...previous.children);
+  byId("catalogTitle").textContent = themes ? "CSS Themes" : "GLB Models";
+  search.placeholder = themes ? "Search CSS..." : "Search GLBs...";
+  search.setAttribute("aria-label", themes ? "Search CSS" : "Search GLBs");
+  sort.setAttribute("aria-label", "Sort " + label);
+  models = [];
+  byId("tags").replaceChildren();
+  byId("creators").replaceChildren();
+  reset();
+  message.textContent = "Loading " + label + "...";
+  try {
+    if (!catalogs.has(type)) catalogs.set(type, fetchCatalog(type));
+    const catalog = await catalogs.get(type);
+    if (activeType !== type) return;
+    models = catalog;
+    makeFilters("tags", models.flatMap(model => model.tags), selectedTags, "tag");
+    makeFilters("creators", models.map(model => model.owner).filter(Boolean), selectedCreators, "user");
+    lucide.createIcons({ root: filters });
+    message.textContent = "No " + label + " found. Try another search or clear the filters.";
+    render();
+    syncPreview();
+  } catch (error) {
+    catalogs.delete(type);
+    console.error(error);
+    if (activeType === type) message.textContent = "Unable to load " + label + ". Select the tab to retry.";
+  }
+}
+
+function setupCatalog() {
+  window.addEventListener("popstate", () => {
+    const tab = isThemePage() ? "css" : "glbs";
+    if ((isThemePage() || location.pathname.startsWith(siteRoot.pathname + "glb/")) &&
+        byId(tab).getAttribute("aria-selected") !== "true") byId(tab).click();
+    else syncPreview();
+  });
   search.oninput = sort.onchange = render;
   byId("reset").onclick = reset;
   byId("mobileFilters").onclick = event => {
@@ -406,7 +560,7 @@ async function load() {
     };
   }
   document.addEventListener("keydown", event => {
-    if (event.key === "/" && !byId("glbPanel").hidden && !dialog.open && !picker.open && !event.target.matches("input")) {
+    if (event.key === "/" && !byId("catalogTitle").closest('[role="tabpanel"]').hidden && !dialog.open && !picker.open && !event.target.matches("input")) {
       event.preventDefault();
       search.focus();
     }
@@ -431,6 +585,7 @@ function setupResourceTabs() {
       item.tabIndex = selected ? 0 : -1;
       byId(item.getAttribute("aria-controls")).hidden = !selected;
     }
+    if (tab.id === "css" || tab.id === "glbs") load(tab.id === "css" ? "css" : "glb");
     positionIndicator();
   }
 
@@ -445,9 +600,7 @@ function setupResourceTabs() {
   for (const tab of tabs) resize.observe(tab);
 }
 
-setupResourceTabs();
 lucide.createIcons({ inTemplates: true });
-load().catch(error => {
-  console.error(error);
-  message.textContent = "Unable to load the GLB catalog. Please try again later.";
-});
+setupCatalog();
+setupResourceTabs();
+byId(isThemePage() ? "css" : "glbs").click();
