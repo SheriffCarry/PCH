@@ -16,5 +16,14 @@
     "tags": ["anime", "white", "red", "evangelion"],
     "downloadUrl": "resources/css/nervsite.css",
     "ownerlink": "https://discord.com/users/619377929951903754"
+  },
+  {
+    "name": "NieR:Automata",
+    "owner": "CarrySheriff",
+    "Image": "resources/css/cssimg/nier-automata.webp",
+    "ingameImage": "resources/css/cssimg/nier-automata_ingame.webp",
+    "tags": ["anime", "nier", "automata", "dark", "white", "gold"],
+    "downloadUrl": "resources/css/nier-automata.css",
+    "ownerlink": "https://discord.com/users/619377929951903754"
   }
 ]
