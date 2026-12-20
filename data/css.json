@@ -25,5 +25,14 @@
     "tags": ["anime", "nier", "automata", "dark", "white", "gold"],
     "downloadUrl": "resources/css/nier-automata.css",
     "ownerlink": "https://discord.com/users/619377929951903754"
+  },
+  {
+    "name": "AIM",
+    "owner": "CarrySheriff",
+    "Image": "resources/css/cssimg/aim.png",
+    "ingameImage": "resources/css/cssimg/aim_ingame.png",
+    "tags": ["aim", "clan", "black", "white", "red", "dark", "minimal"],
+    "downloadUrl": "resources/css/aim.css",
+    "ownerlink": "https://discord.com/users/619377929951903754"
   }
 ]
