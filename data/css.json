@@ -2,28 +2,28 @@
   {
     "name": "sumi",
     "owner": "CarrySheriff",
-    "Image": "resources/css/cssimg/sumi.webp",
-    "ingameImage": "resources/css/cssimg/sumi_ingame.webp",
+    "Image": "resources/css/sumi/menu.webp",
+    "ingameImage": "resources/css/sumi/ingame.webp",
     "tags": ["anime", "white", "cute"],
-    "downloadUrl": "resources/css/sumi.css",
+    "downloadUrl": "resources/css/sumi/sumi.css",
     "ownerlink": "https://discord.com/users/619377929951903754"
   },
   {
     "name": "nervsite",
     "owner": "CarrySheriff",
-    "Image": "resources/css/cssimg/nervsite.webp",
-    "ingameImage": "resources/css/cssimg/nervsite_ingame.webp",
+    "Image": "resources/css/nervsite/menu.webp",
+    "ingameImage": "resources/css/nervsite/ingame.webp",
     "tags": ["anime", "white", "red", "evangelion"],
-    "downloadUrl": "resources/css/nervsite.css",
+    "downloadUrl": "resources/css/nervsite/nervsite.css",
     "ownerlink": "https://discord.com/users/619377929951903754"
   },
   {
     "name": "NieR:Automata",
     "owner": "CarrySheriff",
-    "Image": "resources/css/cssimg/nier-automata.webp",
-    "ingameImage": "resources/css/cssimg/nier-automata_ingame.webp",
+    "Image": "resources/css/nier-automata/menu.webp",
+    "ingameImage": "resources/css/nier-automata/ingame.webp",
     "tags": ["anime", "nier", "automata", "dark", "white", "gold"],
-    "downloadUrl": "resources/css/nier-automata.css",
+    "downloadUrl": "resources/css/nier-automata/nier-automata.css",
     "ownerlink": "https://discord.com/users/619377929951903754"
   }
 ]
